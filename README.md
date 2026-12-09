@@ -68,14 +68,18 @@ npm run dev:v1          # old UI on http://localhost:5173
 npm run dev:v2          # new UI on http://localhost:5174
 ```
 
-Both can run at the same time. Then open the study link, which is what shows the
-task card:
+Both can run at the same time. Then open the map; the same "Your task" card shows
+at the top in both versions:
 
-- v1: http://localhost:5173/map?participantId=DEMO
-- v2: http://localhost:5174/map?participantId=DEMO
+- v1: http://localhost:5173/map
+- v2: http://localhost:5174/map
+
+In the study the card showed only for participants, who arrived through a link
+carrying their ID (`?participantId=…`). Here it always shows, and a link with an
+ID still works.
 
 On a laptop the app shows inside a phone frame. To do the task again, reload the
-page with the link above.
+page.
 
 ### What is simulated
 

@@ -1,3 +1,5 @@
+import { SIMULATION } from '#lib/simulation.ts';
+
 /** from the CloudResearch Connect project; change it here if the study changes */
 const COMPLETION_CODE = 'A1EC128DA5';
 
@@ -45,9 +47,19 @@ class StudyState {
 		if (typeof window === 'undefined') return;
 		const linked = fromLink();
 		const kept = saved();
-		// a new link (another session) starts fresh; a reload keeps where they were
-		this.participant =
-			linked && !(kept?.pid === linked.pid && kept.sessionId === linked.sessionId) ? linked : kept;
+		if (SIMULATION) {
+			// SIMULATION: the task card shows in v1 and v2 alike, with or without a
+			// study link, and every page load starts the task again (the reports are
+			// gone after a reload too)
+			const demo = { pid: 'DEMO', studyId: null, sessionId: null };
+			this.participant = { ...(linked ?? kept ?? demo), done: false };
+		} else {
+			// a new link (another session) starts fresh; a reload keeps where they were
+			this.participant =
+				linked && !(kept?.pid === linked.pid && kept.sessionId === linked.sessionId)
+					? linked
+					: kept;
+		}
 		this.#save();
 	}
 
