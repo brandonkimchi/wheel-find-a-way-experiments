@@ -1,0 +1,60 @@
+/*
+ * Design tokens — the single place to change the look of WheelFindAWay.
+ * Light, high-contrast theme (readable outdoors) following the iteration 2 sketches.
+ */
+:root {
+	/* Colour */
+	--bg: #f4f6f4;
+	--surface: #ffffff;
+	--surface-2: #eef2ef;
+	--border: #dde3df;
+	--border-strong: #1c2420;
+	--text: #121a16;
+	--text-muted: #5f6d66;
+	--accent: #0b63f3; /* brand (logo blue): buttons, active tab, selected route */
+	--accent-soft: #e3edfe;
+	--accent-ink: #ffffff; /* text on accent */
+	--rider: #0b2a66; /* the rider's position puck: navy, so it stands out on the blue route line */
+	--warn: #c77700;
+	--danger: #e0403a;
+	--map-bg: #e9ede8;
+	--map-grid: #dfe4de;
+
+	/* Type */
+	--font: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+	--fs-xs: 0.75rem;
+	--fs-sm: 0.875rem;
+	--fs-md: 1rem;
+	--fs-lg: 1.25rem;
+	--fs-xl: 1.75rem;
+
+	/* Spacing (4px grid) */
+	--sp-1: 4px;
+	--sp-2: 8px;
+	--sp-3: 12px;
+	--sp-4: 16px;
+	--sp-5: 24px;
+	--sp-6: 32px;
+
+	/* Shape & depth */
+	--radius-sm: 10px;
+	--radius: 14px;
+	--radius-lg: 22px;
+	--shadow-sm: 0 1px 3px rgb(18 26 22 / 0.08);
+	--shadow: 0 6px 20px rgb(18 26 22 / 0.12);
+
+	/* Touch — bigger than the usual 44px because riders wear gloves */
+	--tap: 48px;
+	--header-h: 52px;
+	--tabbar-h: 66px;
+
+	/* Phone frame shown on desktop */
+	--app-max-w: 430px;
+	--app-max-h: 900px;
+
+	/* Safe areas (notch / home bar) */
+	--safe-top: env(safe-area-inset-top, 0px);
+	/* capped at the usual home-indicator gap: iOS home-screen apps can report more,
+	   which left a big white band under the tab bar */
+	--safe-bottom: min(env(safe-area-inset-bottom, 0px), 34px);
+}

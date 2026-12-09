@@ -1,0 +1,85 @@
+/*
+ * "A route starts here" marker styling (see routeMarker.ts).
+ *
+ * A blue disc with the route icon, so it reads as "a route" and can't be mistaken
+ * for a hazard (coloured teardrop) or bike parking (white teardrop).
+ */
+.route-marker {
+	/* no `position` here: MapLibre makes every marker `position: absolute` and moves it
+	   with a transform. Overriding that leaves the pin in the page flow, offset from its
+	   real spot, so it seems to slide as you zoom. */
+	display: block;
+	width: 32px;
+	height: 32px;
+	padding: 0;
+	border: none;
+	background: none;
+	line-height: 0;
+	cursor: pointer;
+}
+.route-marker .dot {
+	display: grid;
+	place-items: center;
+	width: 32px;
+	height: 32px;
+	border: 2.5px solid #ffffff;
+	border-radius: 50%;
+	background: #0b63f3;
+	color: #ffffff;
+	box-shadow: 0 2px 5px rgb(18 26 22 / 0.4);
+	transition: transform 0.12s;
+}
+/* the route picked in the list: dark, bigger, on top */
+.route-marker.selected {
+	z-index: 2;
+}
+.route-marker.selected .dot {
+	background: #1c2420;
+	transform: scale(1.3);
+}
+
+/* ── Where the route on the map starts and ends ─────────────────────────
+   Green "Start" (a play arrow) and red "End" (a flag). The same two colours and
+   icons mark the ends on the route cards' pictures (RouteThumb.svelte). */
+.route-end {
+	/* no `position` here either: MapLibre positions the marker */
+	width: 28px;
+	height: 28px;
+	line-height: 0;
+	pointer-events: none; /* information only; taps go to the map and pins under it */
+	z-index: 3;
+}
+.route-end .dot {
+	display: grid;
+	place-items: center;
+	width: 28px;
+	height: 28px;
+	border: 2.5px solid #ffffff;
+	border-radius: 50%;
+	color: #ffffff;
+	box-shadow: 0 2px 5px rgb(18 26 22 / 0.45);
+}
+.route-end.start .dot {
+	background: #12853f;
+}
+.route-end.end .dot {
+	background: #d5312b;
+}
+.route-end .tag {
+	position: absolute;
+	top: 3px;
+	padding: 4px 8px;
+	border-radius: 999px;
+	color: #ffffff;
+	font: 800 12px/1.2 var(--font);
+	white-space: nowrap;
+	box-shadow: 0 2px 5px rgb(18 26 22 / 0.3);
+}
+.route-end.start .tag {
+	right: calc(100% + 4px);
+	background: #12853f;
+}
+.route-end.end .tag {
+	left: calc(100% + 4px);
+	background: #d5312b;
+}

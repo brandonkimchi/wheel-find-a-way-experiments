@@ -1,0 +1,131 @@
+/*
+ * Hazard report marker styling (see hazardMarker.ts).
+ *
+ * A filled teardrop in the report type's colour (--pin, with --pin-ink for the
+ * icon), set per marker. Filled and coloured so it can't be confused with the
+ * white bike-parking pins. The button is the teardrop's exact size; the label
+ * and pulse hang outside it.
+ */
+.hazard-marker {
+	/* no `position` here: MapLibre makes every marker `position: absolute` and moves it
+	   with a transform. Overriding that leaves the pin in the page flow, offset from its
+	   real spot by a fixed number of pixels, so it seems to slide as you zoom. (Absolute
+	   is also what the label and pulse below are positioned against.) */
+	display: block;
+	width: 38px;
+	height: 46px;
+	padding: 0;
+	border: none;
+	background: none;
+	line-height: 0;
+	cursor: pointer;
+}
+.hazard-marker .body {
+	position: relative;
+	display: block;
+	width: 38px;
+	height: 46px;
+	transform-origin: 50% 100%; /* grow from the tip, so the tip stays on the spot */
+}
+.hazard-marker .pin {
+	display: block;
+	filter: drop-shadow(0 2px 3px rgb(18 26 22 / 0.4));
+}
+.hazard-marker .pin-body {
+	fill: var(--pin);
+	stroke: #ffffff;
+	stroke-width: 2.5;
+}
+/* the type's icon, centred in the round head of the pin */
+.hazard-marker .glyph {
+	position: absolute;
+	left: 9px;
+	top: 8px;
+	width: 20px;
+	height: 20px;
+	color: var(--pin-ink);
+}
+.hazard-marker .label {
+	position: absolute;
+	left: calc(100% - 2px);
+	top: 7px;
+	padding: 4px 8px;
+	border: 1.5px solid var(--pin);
+	border-radius: 999px;
+	background: #ffffff;
+	color: #1c2420;
+	font: 700 12px/1.2 var(--font);
+	white-space: nowrap;
+	box-shadow: 0 2px 6px rgb(0 0 0 / 0.2);
+	/* the label is the reporter's description when there is one: keep it to one
+	   short line (tap the pin for the whole text and the photo) */
+	max-width: 170px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+/* zoomed out: pins only, so a busy area doesn't turn into a pile of labels
+   (reports on your route keep theirs) */
+.map-far .hazard-marker:not(.on-route) .label {
+	display: none;
+}
+
+/* ── On the route you're looking at: bigger, on top, with a pulse ── */
+.hazard-marker.on-route {
+	z-index: 3;
+}
+.hazard-marker.on-route .body {
+	transform: scale(1.25);
+}
+.hazard-marker.on-route .label {
+	left: calc(100% + 7px); /* clear of the bigger pin */
+	top: -2px;
+	font-size: 13px;
+	max-width: 210px;
+}
+.hazard-marker.on-route::after {
+	content: '';
+	position: absolute;
+	left: 50%;
+	bottom: -10px;
+	width: 20px;
+	height: 20px;
+	margin-left: -10px;
+	border-radius: 50%;
+	background: var(--pin);
+	z-index: -1; /* under the pin */
+	animation: hazard-pulse 1.8s ease-out infinite;
+}
+/* ── The report a card is asking about (reroute? still there?): biggest of all,
+   so you can tell which pin the card means ── */
+.hazard-marker.focus {
+	z-index: 4;
+}
+.hazard-marker.focus .body {
+	transform: scale(1.5);
+}
+.hazard-marker.focus .label {
+	left: calc(100% + 12px);
+	top: -8px;
+	border-width: 2px;
+	font-size: 14px;
+}
+.hazard-marker.focus::after {
+	animation-duration: 1.1s;
+}
+@keyframes hazard-pulse {
+	from {
+		transform: scale(0.5);
+		opacity: 0.6;
+	}
+	to {
+		transform: scale(3);
+		opacity: 0;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.hazard-marker.on-route::after {
+		animation: none;
+		transform: scale(1.6);
+		opacity: 0.35;
+	}
+}

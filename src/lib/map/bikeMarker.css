@@ -1,0 +1,42 @@
+/*
+ * Bike-parking marker styling (see bikeMarker.ts).
+ *
+ * The entire pin is a single 32×40 SVG whose teardrop tip sits at the
+ * bottom-centre of its own box. The button is a tight, transform-free wrapper
+ * of exactly that size, so MapLibre's 'bottom' anchor lands the tip on the
+ * coordinate and it never drifts on zoom. Colours: pin body fill + outline,
+ * glyph via currentColor so open / sheltered / selected states recolour it.
+ */
+.parking-marker {
+	display: block;
+	width: 32px;
+	height: 40px;
+	padding: 0;
+	border: none;
+	background: none;
+	line-height: 0;
+	color: var(--text-muted);
+	cursor: pointer;
+}
+.parking-marker .pin {
+	display: block;
+	filter: drop-shadow(0 1px 2px rgb(18 26 22 / 0.3));
+}
+.parking-marker .pin-body {
+	fill: var(--surface);
+	stroke: var(--border-strong);
+	stroke-width: 2;
+}
+.parking-marker .pin-glyph {
+	fill: currentColor;
+}
+.parking-marker.sheltered {
+	color: var(--accent);
+}
+.parking-marker.selected {
+	color: var(--accent-ink);
+}
+.parking-marker.selected .pin-body {
+	fill: var(--accent);
+	stroke: var(--accent);
+}

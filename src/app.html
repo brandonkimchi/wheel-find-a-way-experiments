@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<!-- viewport-fit=cover lets us draw under the notch; safe-area insets in app.css pad it back -->
+		<meta
+			name="viewport"
+			content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"
+		/>
+		<meta name="theme-color" content="#0f1412" />
+		<meta name="apple-mobile-web-app-capable" content="yes" />
+		<meta name="mobile-web-app-capable" content="yes" />
+		<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+		<link rel="manifest" href="/manifest.webmanifest" />
+		<link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
+		<!-- iOS ignores SVG here: it needs a square PNG (it rounds the corners itself) -->
+		<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+		<script>
+			// iOS home-screen apps can end the page above the home-indicator strip
+			// (the web view is shorter than the screen, and iOS won't draw fixed
+			// content below that line). When that happens the strip is already
+			// reserved, so app.css drops the tab bar's own bottom padding instead
+			// of adding a second one. Normal Safari tabs and desktops are left alone.
+			(function () {
+				var standalone =
+					navigator.standalone === true ||
+					(window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+				if (!standalone) return;
+				function fit() {
+					var portrait = innerHeight >= innerWidth;
+					var screenH = portrait
+						? Math.max(screen.width, screen.height)
+						: Math.min(screen.width, screen.height);
+					var gap = screenH - innerHeight;
+					document.documentElement.toggleAttribute('data-short-viewport', gap > 0 && gap <= 80);
+				}
+				fit();
+				addEventListener('resize', fit);
+				addEventListener('orientationchange', fit);
+			})();
+		</script>
+		%sveltekit.head%
+	</head>
+	<body data-sveltekit-preload-data="tap">
+		<div style="display: contents">%sveltekit.body%</div>
+	</body>
+</html>

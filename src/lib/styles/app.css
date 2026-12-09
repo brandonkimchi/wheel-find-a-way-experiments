@@ -1,0 +1,103 @@
+@import './tokens.css';
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+html,
+body {
+	margin: 0;
+	height: 100%;
+	overflow: hidden;
+	overscroll-behavior: none; /* no pull-to-refresh while riding */
+	/* white like the header/tab bar, so any uncovered edge on a phone blends in */
+	background: var(--surface);
+	color: var(--text);
+	font-family: var(--font);
+	font-size: var(--fs-md);
+	-webkit-font-smoothing: antialiased;
+	-webkit-tap-highlight-color: transparent;
+}
+
+button {
+	font: inherit;
+	color: inherit;
+	user-select: none;
+	-webkit-user-select: none;
+	touch-action: manipulation; /* removes the 300ms double-tap-zoom delay */
+}
+
+/*
+ * The app is designed for one width only: a phone.
+ * On a phone, .app fills the screen. On anything wider it becomes a
+ * centred phone-shaped frame, so graders on a laptop see the real mobile UI.
+ */
+.app {
+	/*
+	 * Phones and tablets: pinned to all four edges, so it is exactly the screen.
+	 * Not height: 100dvh, which iOS gets wrong in home-screen apps (it comes up a
+	 * status bar short, leaving the tab bar floating above an empty strip), and
+	 * not a width cap, which left grey bars with Safari's page zoom below 100%.
+	 */
+	position: fixed;
+	inset: 0;
+	overflow: hidden;
+	background: var(--bg);
+	/* header / screen / tab bar */
+	display: flex;
+	flex-direction: column;
+}
+
+/*
+ * iOS home-screen app whose page already stops above the home indicator (see
+ * app.html): that strip is reserved by iOS, so the tab bar needs no padding of its own.
+ */
+html[data-short-viewport] {
+	--safe-bottom: 0px;
+}
+
+/*
+ * Laptops/desktops only (a mouse, not a touch screen): show the app at phone width,
+ * and on wide screens inside a phone-shaped frame. Checking for a mouse matters: on
+ * an iPhone with Safari's Page Zoom below 100% the screen counts as wider than a phone,
+ * and capping the width there left grey bars around the app.
+ */
+@media (hover: hover) and (pointer: fine) {
+	.app {
+		position: relative;
+		inset: auto;
+		width: 100%;
+		max-width: var(--app-max-w);
+		height: 100dvh;
+		margin: 0 auto;
+	}
+}
+
+@media (min-width: 600px) and (hover: hover) and (pointer: fine) {
+	body {
+		display: grid;
+		place-items: center;
+		background: #cfd6d1;
+	}
+
+	.app {
+		height: min(100dvh - 48px, var(--app-max-h));
+		border-radius: 44px;
+		border: 10px solid #1d1f1e;
+		box-shadow: 0 30px 80px rgb(0 0 0 / 0.35);
+		/* fake safe areas so the frame previews notch spacing */
+		--safe-top: 28px;
+		--safe-bottom: 20px;
+	}
+}
+
+.visually-hidden {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
