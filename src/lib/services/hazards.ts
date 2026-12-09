@@ -157,6 +157,12 @@ export interface Hazard {
 	passed_since?: number;
 }
 
+/**
+ * SIMULATION: with no database, reports live here, in memory, until the page is
+ * reloaded. Every function below that reads or changes reports uses this instead.
+ */
+let simulated: Hazard[] = [];
+
 function db() {
 	if (!supabase) throw new Error('Accounts are not set up');
 	return supabase;
@@ -169,6 +175,8 @@ function me() {
 
 /** Active hazards inside a box: [[west, south], [east, north]]. */
 export async function hazardsIn([[w, s], [e, n]]: [LngLat, LngLat]): Promise<Hazard[]> {
+	if (!supabase)
+		return simulated.filter((h) => h.lng >= w && h.lng <= e && h.lat >= s && h.lat <= n);
 	const { data, error } = await db()
 		.from('hazard_status')
 		.select('*')
@@ -184,6 +192,7 @@ export async function hazardsIn([[w, s], [e, n]]: [LngLat, LngLat]): Promise<Haz
 
 /** Your reports, newest first, including ones no longer shown. */
 export async function myHazards(): Promise<Hazard[]> {
+	if (!supabase) return [...simulated].reverse();
 	const { data, error } = await db()
 		.from('hazard_status')
 		.select('*')
@@ -253,6 +262,27 @@ export async function reportHazard(
 	photo: File | null,
 	onStep?: (step: ReportStep) => void
 ) {
+	if (!supabase) {
+		onStep?.('save');
+		const now = new Date().toISOString();
+		const h: Hazard = {
+			id: crypto.randomUUID(),
+			user_id: me(),
+			kind,
+			description: description.trim(),
+			photo_url: photo ? URL.createObjectURL(photo) : null,
+			lng: at[0],
+			lat: at[1],
+			created_at: now,
+			yes_votes: 0,
+			no_votes: 0,
+			last_seen_at: now,
+			active: true
+		};
+		simulated = [...simulated, h];
+		return { id: h.id, photo_url: h.photo_url ?? null };
+	}
+
 	// TEMPORARY (usability study): the photo is optional
 	if (!photo) {
 		onStep?.('save');
@@ -319,6 +349,10 @@ export async function answerHazard(id: string, stillThere: boolean) {
 
 /** Change the description of your own report. */
 export async function updateHazardDescription(id: string, description: string) {
+	if (!supabase) {
+		simulated = simulated.map((h) => (h.id === id ? { ...h, description: description.trim() } : h));
+		return;
+	}
 	const { error } = await db()
 		.from('hazards')
 		.update({ description: description.trim() })
@@ -339,6 +373,10 @@ export async function recordOutcome(id: string, outcome: 'passed' | 'rerouted') 
 }
 
 export async function deleteHazard(id: string) {
+	if (!supabase) {
+		simulated = simulated.filter((h) => h.id !== id);
+		return;
+	}
 	const { data, error } = await db()
 		.from('hazards')
 		.delete()

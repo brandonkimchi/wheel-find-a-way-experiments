@@ -4,6 +4,7 @@
  * cards (routeThumbs.ts), so the two always show the same map.
  */
 import type { StyleSpecification } from 'maplibre-gl';
+import { SIMULATION } from '#lib/simulation.ts';
 import { buildBasemapLayers } from './mapStyles.ts';
 
 export const PMTILES_URL: string =
@@ -21,7 +22,14 @@ export function basemapStyle({ labels = true } = {}): StyleSpecification {
 		sources: {
 			basemap: {
 				type: 'vector',
-				url: `pmtiles://${PMTILES_URL}`,
+				// SIMULATION: the map around SUTD is read from files in static/sim-tiles
+				...(SIMULATION
+					? {
+							tiles: [`${globalThis.location?.origin ?? ''}/sim-tiles/{z}/{x}/{y}.mvt`],
+							minzoom: 9,
+							maxzoom: 14
+						}
+					: { url: `pmtiles://${PMTILES_URL}` }),
 				attribution: '© OpenStreetMap contributors'
 			}
 		},

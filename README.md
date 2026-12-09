@@ -59,25 +59,40 @@ second). Here it is set by how the app is started, so both can be run side by si
 
 ## Run it
 
-Needs Node.js 22 or newer.
+Needs Node.js 22 or newer. No keys, accounts or database are needed: this
+repository is a self-contained simulation of the study.
 
 ```bash
 npm install
-cp .env.example .env    # then fill in the values (see docs/app-readme.md)
 npm run dev:v1          # old UI on http://localhost:5173
 npm run dev:v2          # new UI on http://localhost:5174
 ```
 
-Then open the study link, which is what shows the task card:
+Both can run at the same time. Then open the study link, which is what shows the
+task card:
 
 - v1: http://localhost:5173/map?participantId=DEMO
 - v2: http://localhost:5174/map?participantId=DEMO
 
-On a laptop the app shows inside a phone frame.
+On a laptop the app shows inside a phone frame. To do the task again, reload the
+page with the link above.
+
+### What is simulated
+
+The screens and the steps are the ones participants used. Only what sits behind
+them is replaced ([src/lib/simulation.ts](src/lib/simulation.ts)):
+
+- Reports are kept in the browser's memory and disappear when the page is
+  reloaded. Nothing is sent anywhere.
+- The task timing is printed in the browser console instead of being saved.
+- The map covers the area around SUTD only, from files in `static/sim-tiles`.
+- Other parts of the app that need an account (feed, login, saved routes) are off.
+- The "Return to CloudResearch Connect" button links to the real study page, which
+  only works for a participant.
 
 ## What was measured
 
-Each completed task saves one row to the `task_timings` table
+In the study, each completed task saved one row to the `task_timings` table
 ([supabase/19_guest_reports.sql](supabase/19_guest_reports.sql),
 [supabase/22_study_v1.sql](supabase/22_study_v1.sql)), in milliseconds:
 

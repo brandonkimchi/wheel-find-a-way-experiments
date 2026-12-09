@@ -57,13 +57,13 @@ export const reportTimer = {
 	/** The report was taken back: save how long the whole thing took. */
 	async undone(hazardId: string, via: 'toast' | 'reroute card' | 'pin card' | 'profile page') {
 		const p = pending;
-		if (!p?.sentAt || p.hazardId !== hazardId || !supabase) return;
+		if (!p?.sentAt || p.hazardId !== hazardId) return;
 		pending = null;
 		const now = Date.now();
 		const ids = study.ids;
 		// the completion code shows straight away, even if saving fails below
 		study.finished();
-		const { error } = await supabase.from('task_timings').insert({
+		const row = {
 			task: 'report_then_undo',
 			hazard_kind: p.kind,
 			undo_via: via,
@@ -73,7 +73,13 @@ export const reportTimer = {
 			started_at: new Date(p.openedAt).toISOString(),
 			ui_version: STUDY_UI,
 			...ids
-		});
+		};
+		if (!supabase) {
+			// SIMULATION: this is the row the study saved to the task_timings table
+			console.info('Task timing (not saved, simulation):', row);
+			return;
+		}
+		const { error } = await supabase.from('task_timings').insert(row as Record<string, unknown>);
 		if (error) console.error('Timing not saved:', error.message);
 	}
 };

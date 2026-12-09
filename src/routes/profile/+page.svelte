@@ -52,7 +52,7 @@
 	const km = $derived(Math.round(auth.profile?.total_km ?? 0));
 </script>
 
-{#if !supabase}
+{#if !supabase && !guestProfile}
 	<div class="notice">
 		<CircleUser size={72} strokeWidth={1.4} />
 		<h2>Accounts aren't set up yet</h2>

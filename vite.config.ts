@@ -2,7 +2,9 @@ import adapter from '@sveltejs/adapter-vercel';
 import { sveltekit } from '@sveltejs/kit/vite';
 import { defineConfig } from 'vite';
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
+	// v1 and v2 can run side by side (npm run dev:v1 / dev:v2): give each its own cache
+	cacheDir: `node_modules/.vite-${mode}`,
 	worker: {
 		format: 'es'
 	},
@@ -18,4 +20,4 @@ export default defineConfig({
 			version: { pollInterval: 120_000 }
 		})
 	]
-});
+}));

@@ -1,7 +1,6 @@
 import { answeredIds, hazardsIn, type Hazard } from '#lib/services/hazards.ts';
 import { auth } from '#lib/stores/auth.svelte.ts';
 import { FIXED_AT } from '#lib/stores/location.svelte.ts';
-import { supabase } from '#lib/supabase.ts';
 import type { LngLat } from '#lib/types.ts';
 
 /** Active hazards around what the map is showing, shared by the map and Navigate. */
@@ -29,7 +28,6 @@ class HazardStore {
 	 * navigation the camera moves every second. Guests get hazards too (but no answers).
 	 */
 	async load(view: [LngLat, LngLat], force = false) {
-		if (!supabase) return;
 		const who = auth.memberId; // a guest's answers aren't saved, so there are none to load
 		const sameRider = this.#answeredFor === who;
 		const fresh = Date.now() - this.#loadedAt < 60_000;

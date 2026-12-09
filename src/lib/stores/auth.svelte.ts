@@ -1,4 +1,5 @@
 import type { User } from '@supabase/supabase-js';
+import { SIM_GUEST_ID } from '#lib/simulation.ts';
 import { location } from '#lib/stores/location.svelte.ts';
 import { supabase } from '#lib/supabase.ts';
 
@@ -49,7 +50,11 @@ class AuthState {
 	 */
 	async ensureRider(): Promise<string> {
 		if (this.user) return this.user.id;
-		if (!supabase) throw new Error('No database configured');
+		if (!supabase) {
+			// SIMULATION: a made-up guest, so the report is "yours" to undo
+			this.user = { id: SIM_GUEST_ID, is_anonymous: true } as User;
+			return SIM_GUEST_ID;
+		}
 		const suffix = crypto.randomUUID().replace(/-/g, '').slice(0, 10);
 		// profiles need a username (supabase/schema.sql); guests get guest_ + random
 		const { data, error } = await supabase.auth.signInAnonymously({
